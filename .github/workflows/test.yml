@@ -1,0 +1,24 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ShellCheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Check shell syntax
+        run: bash -n install.sh uninstall.sh bin/* tests/*.sh
+      - name: Run ShellCheck
+        run: shellcheck install.sh uninstall.sh bin/* tests/*.sh
+      - name: Test launchers
+        run: bash tests/test-launchers.sh
+      - name: Test installer
+        run: bash tests/test-installer.sh

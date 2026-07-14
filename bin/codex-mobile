@@ -1,0 +1,39 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Run the Termux-native Codex CLI in a persistent, phone-friendly tmux session.
+set -Eeuo pipefail
+
+SESSION_NAME="${CODEX_TMUX_SESSION:-codex}"
+DEFAULT_CODEX_NATIVE="$HOME/.local/codex-termux/node_modules/@mmmbuto/codex-cli-termux/bin/codex"
+CODEX_NATIVE="${CODEX_NATIVE:-$DEFAULT_CODEX_NATIVE}"
+
+if ! command -v tmux >/dev/null 2>&1; then
+  printf '%s\n' 'tmux is required. Install it with: pkg install tmux' >&2
+  exit 1
+fi
+
+if [[ ! -x "$CODEX_NATIVE" ]]; then
+  printf 'Termux-native Codex launcher not found: %s\n' "$CODEX_NATIVE" >&2
+  printf '%s\n' 'Run the repository install.sh script, or set CODEX_NATIVE to its path.' >&2
+  exit 1
+fi
+
+if command -v termux-wake-lock >/dev/null 2>&1; then
+  termux-wake-lock >/dev/null 2>&1 || true
+fi
+
+codex_args=(--no-alt-screen -c tui.animations=false)
+if [[ "${1:-}" == "--resume" ]]; then
+  shift
+  codex_args+=(resume --last)
+fi
+
+if [[ -n "${TMUX:-}" ]]; then
+  exec "$CODEX_NATIVE" "${codex_args[@]}" "$@"
+fi
+
+if tmux has-session -t "=$SESSION_NAME" 2>/dev/null; then
+  exec tmux attach-session -t "=$SESSION_NAME"
+fi
+
+exec tmux new-session -s "$SESSION_NAME" -- \
+  "$CODEX_NATIVE" "${codex_args[@]}" "$@"
