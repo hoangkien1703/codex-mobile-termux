@@ -44,6 +44,7 @@ fail() {
 
 run_installer() {
   HOME="$TEST_HOME" PREFIX="$TEST_PREFIX" CODEX_MOBILE_TESTING=1 \
+    CODEX_MOBILE_ARCH=aarch64 \
     CODEX_TERMUX_VERSION="${1:-next}" bash "$PROJECT_DIR/install.sh"
 }
 
