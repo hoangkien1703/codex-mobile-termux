@@ -8,14 +8,22 @@ if (process.platform !== "android" || process.arch !== "arm64") {
   process.exit(1);
 }
 
-const installScript = path.resolve(__dirname, "..", "install.sh");
-const result = spawnSync("bash", [installScript, ...process.argv.slice(2)], {
+const args = process.argv.slice(2);
+const isUninstall = args[0] === "uninstall";
+const script = path.resolve(
+  __dirname,
+  "..",
+  isUninstall ? "uninstall.sh" : "install.sh"
+);
+const scriptArgs = isUninstall ? args.slice(1) : args;
+
+const result = spawnSync("bash", [script, ...scriptArgs], {
   stdio: "inherit",
   env: process.env
 });
 
 if (result.error) {
-  console.error(`Unable to start the installer: ${result.error.message}`);
+  console.error(`Unable to start the command: ${result.error.message}`);
   process.exit(1);
 }
 
