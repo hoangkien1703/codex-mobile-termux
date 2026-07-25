@@ -16,8 +16,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: Check shell syntax
         run: bash -n install.sh uninstall.sh bin/* tests/*.sh
+      - name: Check npm entry point
+        run: node --check npm-bin/install.js
       - name: Run ShellCheck
         run: shellcheck install.sh uninstall.sh bin/* tests/*.sh
+      - name: Check npm package
+        run: npm pack --dry-run
       - name: Test launchers
         run: bash tests/test-launchers.sh
       - name: Test installer
