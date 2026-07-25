@@ -6,6 +6,20 @@ if [[ -z "${PREFIX:-}" ]]; then
   exit 1
 fi
 
+CODEX_COMMAND="$PREFIX/bin/codex"
+CODEX_COMMAND_BACKUP="$PREFIX/bin/codex.codex-mobile-backup"
+
+if [[ -L "$CODEX_COMMAND" ]] && \
+   [[ "$(readlink "$CODEX_COMMAND")" == "codex-mobile" ]]; then
+  rm -f "$CODEX_COMMAND"
+fi
+
+if [[ ! -e "$CODEX_COMMAND" && ! -L "$CODEX_COMMAND" ]] && \
+   [[ -e "$CODEX_COMMAND_BACKUP" || -L "$CODEX_COMMAND_BACKUP" ]]; then
+  mv "$CODEX_COMMAND_BACKUP" "$CODEX_COMMAND"
+  printf '%s\n' 'The previous codex command was restored.'
+fi
+
 rm -f \
   "$PREFIX/bin/codex-mobile" \
   "$PREFIX/bin/codex-mobile-resume" \

@@ -37,6 +37,10 @@ EOF
 chmod +x "$MOCK_BIN/pkg" "$MOCK_BIN/npm"
 export PATH="$MOCK_BIN:$PATH" LOG
 
+printf '%s\n' '#!/usr/bin/env bash' 'printf old-codex' \
+  > "$TEST_PREFIX/bin/codex"
+chmod +x "$TEST_PREFIX/bin/codex"
+
 fail() {
   printf 'FAIL: %s\n' "$1" >&2
   exit 1
@@ -51,6 +55,9 @@ run_installer() {
 run_installer 9.9.9 >/dev/null
 [[ -x "$TEST_PREFIX/bin/codex-mobile" ]] || fail 'start launcher not installed'
 [[ -x "$TEST_PREFIX/bin/codex-mobile-resume" ]] || fail 'resume launcher not installed'
+[[ -L "$TEST_PREFIX/bin/codex" ]] || fail 'codex command symlink not installed'
+[[ "$(readlink "$TEST_PREFIX/bin/codex")" == "codex-mobile" ]] || fail 'codex command points to the wrong launcher'
+[[ -x "$TEST_PREFIX/bin/codex.codex-mobile-backup" ]] || fail 'existing codex command not backed up'
 [[ -x "$TEST_HOME/.shortcuts/Codex Mobile" ]] || fail 'Widget launcher not installed'
 [[ -x "$TEST_HOME/.local/codex-termux/node_modules/@mmmbuto/codex-cli-termux/bin/codex" ]] || fail 'native package not installed'
 grep -F '@mmmbuto/codex-cli-termux@9.9.9' "$LOG" >/dev/null || fail 'version override not passed to npm'
@@ -65,6 +72,9 @@ fi
 
 HOME="$TEST_HOME" PREFIX="$TEST_PREFIX" bash "$PROJECT_DIR/uninstall.sh" >/dev/null
 [[ ! -e "$TEST_PREFIX/bin/codex-mobile" ]] || fail 'launcher not removed'
+[[ -x "$TEST_PREFIX/bin/codex" ]] || fail 'previous codex command not restored'
+[[ ! -e "$TEST_PREFIX/bin/codex.codex-mobile-backup" ]] || fail 'codex backup not consumed'
+grep -F 'old-codex' "$TEST_PREFIX/bin/codex" >/dev/null || fail 'restored codex command is incorrect'
 [[ -d "$TEST_HOME/.local/codex-termux" ]] || fail 'runtime removed without --purge'
 
 HOME="$TEST_HOME" PREFIX="$TEST_PREFIX" bash "$PROJECT_DIR/uninstall.sh" --purge >/dev/null

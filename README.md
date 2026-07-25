@@ -39,15 +39,19 @@ cd codex-mobile-termux
 The installer:
 
 - installs Node.js LTS, `tmux`, and the Termux:API command package;
-- installs `@mmmbuto/codex-cli-termux@next` under
+- installs `@mmmbuto/codex-cli-termux@latest` under
   `~/.local/codex-termux`;
-- adds `codex-mobile` and `codex-mobile-resume` to Termux's command path; and
+- makes `codex` launch the mobile setup, while retaining the explicit
+  `codex-mobile` and `codex-mobile-resume` commands;
 - adds optional Termux:Widget launchers under `~/.shortcuts`.
+
+If a `codex` command already exists, the installer preserves it as
+`$PREFIX/bin/codex.codex-mobile-backup`. The uninstaller restores that command.
 
 To install another published version or npm tag:
 
 ```bash
-CODEX_TERMUX_VERSION=0.144.3 ./install.sh
+CODEX_TERMUX_VERSION=0.145.0 ./install.sh
 ```
 
 Running the installer again safely updates the package and refreshes the
@@ -58,14 +62,14 @@ launchers.
 For a phone, device-code authentication is usually the easiest option:
 
 ```bash
-codex-mobile login --device-auth
+codex login --device-auth
 ```
 
-You can also run `codex-mobile login` for the normal ChatGPT browser sign-in.
+You can also run `codex login` for the normal ChatGPT browser sign-in.
 Check the active authentication method with:
 
 ```bash
-codex-mobile login status
+codex login status
 ```
 
 For API-key authentication, avoid putting the key directly in shell history:
@@ -91,11 +95,28 @@ Start a new Codex session:
 
 ```bash
 cd ~/your-project
-codex-mobile
+codex
 ```
 
 If the `codex` tmux session is already running, the command attaches to it.
 Detach without stopping Codex by pressing `Ctrl-b`, then `d`.
+
+Every launch checks the npm registry for a newer native Termux package. If an
+update is available, it is installed before Codex starts. A registry timeout or
+network failure does not prevent the installed version from launching.
+
+To temporarily skip the update check:
+
+```bash
+CODEX_SKIP_AUTO_UPDATE=1 codex
+```
+
+Use another npm release tag, or change the registry timeout in seconds:
+
+```bash
+CODEX_UPDATE_TAG=next codex
+CODEX_UPDATE_TIMEOUT=20 codex
+```
 
 Resume the most recent saved Codex conversation:
 
@@ -106,8 +127,8 @@ codex-mobile-resume
 You can pass normal Codex arguments when starting a new tmux session:
 
 ```bash
-codex-mobile --model gpt-5.4
-codex-mobile "Review this repository"
+codex --model gpt-5.4
+codex "Review this repository"
 ```
 
 If you already have a `codex` tmux session, extra arguments are ignored because
@@ -174,7 +195,7 @@ List and remove the old session, then start again:
 ```bash
 tmux list-sessions
 tmux kill-session -t codex
-codex-mobile
+codex
 ```
 
 ### Browser login does not return to Termux

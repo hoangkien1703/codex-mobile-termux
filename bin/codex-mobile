@@ -1,15 +1,66 @@
 #!/data/data/com.termux/files/usr/bin/bash
+# Codex Mobile for Termux launcher.
 # Run the Termux-native Codex CLI in a persistent, phone-friendly tmux session.
 set -Eeuo pipefail
 
 SESSION_NAME="${CODEX_TMUX_SESSION:-codex}"
-DEFAULT_CODEX_NATIVE="$HOME/.local/codex-termux/node_modules/@mmmbuto/codex-cli-termux/bin/codex"
+CODEX_INSTALL_ROOT="${CODEX_INSTALL_ROOT:-$HOME/.local/codex-termux}"
+CODEX_PACKAGE_NAME="@mmmbuto/codex-cli-termux"
+CODEX_UPDATE_TAG="${CODEX_UPDATE_TAG:-latest}"
+CODEX_NATIVE_OVERRIDDEN="${CODEX_NATIVE+x}"
+DEFAULT_CODEX_NATIVE="$CODEX_INSTALL_ROOT/node_modules/$CODEX_PACKAGE_NAME/bin/codex"
 CODEX_NATIVE="${CODEX_NATIVE:-$DEFAULT_CODEX_NATIVE}"
 
 if ! command -v tmux >/dev/null 2>&1; then
   printf '%s\n' 'tmux is required. Install it with: pkg install tmux' >&2
   exit 1
 fi
+
+auto_update_codex() {
+  if [[ "${CODEX_SKIP_AUTO_UPDATE:-0}" == "1" ]] || \
+     [[ -n "$CODEX_NATIVE_OVERRIDDEN" ]]; then
+    return
+  fi
+
+  local package_json installed latest update_timeout
+  package_json="$CODEX_INSTALL_ROOT/node_modules/$CODEX_PACKAGE_NAME/package.json"
+  update_timeout="${CODEX_UPDATE_TIMEOUT:-10}"
+
+  if ! command -v node >/dev/null 2>&1 || \
+     ! command -v npm >/dev/null 2>&1 || \
+     [[ ! -f "$package_json" ]]; then
+    return
+  fi
+
+  installed="$(node -p "require('$package_json').version" 2>/dev/null || true)"
+  if command -v timeout >/dev/null 2>&1; then
+    latest="$(
+      timeout "$update_timeout" \
+        npm view "$CODEX_PACKAGE_NAME@$CODEX_UPDATE_TAG" version \
+        2>/dev/null || true
+    )"
+  else
+    latest="$(
+      npm view "$CODEX_PACKAGE_NAME@$CODEX_UPDATE_TAG" version \
+        2>/dev/null || true
+    )"
+  fi
+
+  # Registry and network failures must not prevent Codex from starting.
+  [[ -z "$latest" || "$installed" == "$latest" ]] && return
+
+  printf 'Updating native Codex%s...\n' \
+    "${installed:+ from $installed to $latest}"
+  if npm install --prefix "$CODEX_INSTALL_ROOT" --omit=dev \
+      --no-audit --no-fund "$CODEX_PACKAGE_NAME@$latest"; then
+    printf 'Native Codex updated to %s.\n' "$latest"
+  else
+    printf '%s\n' \
+      'Warning: Codex auto-update failed; starting the installed version.' >&2
+  fi
+}
+
+auto_update_codex
 
 if [[ ! -x "$CODEX_NATIVE" ]]; then
   printf 'Termux-native Codex launcher not found: %s\n' "$CODEX_NATIVE" >&2
