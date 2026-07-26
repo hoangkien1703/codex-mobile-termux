@@ -49,8 +49,16 @@ fail() {
 run_installer() {
   HOME="$TEST_HOME" PREFIX="$TEST_PREFIX" CODEX_MOBILE_TESTING=1 \
     CODEX_MOBILE_ARCH=aarch64 \
-    CODEX_TERMUX_VERSION="${1:-next}" bash "$PROJECT_DIR/install.sh"
+    CODEX_TERMUX_VERSION="${1:-next}" node "$PROJECT_DIR/npm-bin/install.js"
 }
+
+node "$PROJECT_DIR/npm-bin/install.js" --help | \
+  grep -F 'uninstall [--purge]' >/dev/null || fail 'npm command help is missing'
+
+if HOME="$TEST_HOME" PREFIX="$TEST_PREFIX" CODEX_MOBILE_TESTING=1 \
+  node "$PROJECT_DIR/npm-bin/install.js" uninstal >/dev/null 2>&1; then
+  fail 'unknown npm command should fail'
+fi
 
 run_installer 9.9.9 >/dev/null
 [[ -x "$TEST_PREFIX/bin/codex-mobile" ]] || fail 'start launcher not installed'
@@ -70,14 +78,21 @@ if HOME="$TEST_HOME" PREFIX="$TEST_PREFIX" CODEX_MOBILE_TESTING=1 \
   fail 'unsupported architecture should fail'
 fi
 
-HOME="$TEST_HOME" PREFIX="$TEST_PREFIX" bash "$PROJECT_DIR/uninstall.sh" >/dev/null
+if HOME="$TEST_HOME" PREFIX="$TEST_PREFIX" CODEX_MOBILE_TESTING=1 \
+  node "$PROJECT_DIR/npm-bin/install.js" uninstall --pruge >/dev/null 2>&1; then
+  fail 'unknown uninstall option should fail'
+fi
+
+HOME="$TEST_HOME" PREFIX="$TEST_PREFIX" CODEX_MOBILE_TESTING=1 \
+  node "$PROJECT_DIR/npm-bin/install.js" uninstall >/dev/null
 [[ ! -e "$TEST_PREFIX/bin/codex-mobile" ]] || fail 'launcher not removed'
 [[ -x "$TEST_PREFIX/bin/codex" ]] || fail 'previous codex command not restored'
 [[ ! -e "$TEST_PREFIX/bin/codex.codex-mobile-backup" ]] || fail 'codex backup not consumed'
 grep -F 'old-codex' "$TEST_PREFIX/bin/codex" >/dev/null || fail 'restored codex command is incorrect'
 [[ -d "$TEST_HOME/.local/codex-termux" ]] || fail 'runtime removed without --purge'
 
-HOME="$TEST_HOME" PREFIX="$TEST_PREFIX" bash "$PROJECT_DIR/uninstall.sh" --purge >/dev/null
+HOME="$TEST_HOME" PREFIX="$TEST_PREFIX" CODEX_MOBILE_TESTING=1 \
+  node "$PROJECT_DIR/npm-bin/install.js" uninstall --purge >/dev/null
 [[ ! -e "$TEST_HOME/.local/codex-termux" ]] || fail 'runtime not purged'
 
 printf '%s\n' 'Installer tests passed.'

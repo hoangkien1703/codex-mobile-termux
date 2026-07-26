@@ -28,6 +28,19 @@ Optional integrations:
 
 ## Install
 
+Install Node.js in Termux, then run the npm installer:
+
+```bash
+pkg update
+pkg install -y nodejs-lts
+npx codex-mobile-termux@latest
+```
+
+The npm command explicitly runs the installer; installing this package as a
+project dependency does not modify your Termux environment automatically.
+
+To install from GitHub instead:
+
 ```bash
 pkg update
 pkg install -y git
@@ -48,7 +61,7 @@ The installer:
 If a `codex` command already exists, the installer preserves it as
 `$PREFIX/bin/codex.codex-mobile-backup`. The uninstaller restores that command.
 
-To install another published version or npm tag:
+To install another published version or npm tag from a Git clone:
 
 ```bash
 CODEX_TERMUX_VERSION=0.145.0 ./install.sh
@@ -152,6 +165,14 @@ sessions alive reliably.
 
 ## Update
 
+Re-run the latest npm installer:
+
+```bash
+npx codex-mobile-termux@latest
+```
+
+For a Git clone, update it with:
+
 ```bash
 cd ~/codex-mobile-termux
 git pull --ff-only
@@ -160,8 +181,14 @@ git pull --ff-only
 
 ## Uninstall
 
-Remove the commands and Widget shortcuts while retaining the downloaded
-runtime:
+Using npm:
+
+```bash
+npx codex-mobile-termux@latest uninstall
+```
+
+Remove the commands and Widget shortcuts while retaining the downloaded runtime
+from a Git clone:
 
 ```bash
 ./uninstall.sh
@@ -170,7 +197,7 @@ runtime:
 Remove the commands, shortcuts, and unofficial Termux runtime:
 
 ```bash
-./uninstall.sh --purge
+npx codex-mobile-termux@latest uninstall --purge
 ```
 
 Neither command removes `~/.codex`, so your settings, saved sessions, and
@@ -181,7 +208,7 @@ deleting credentials if needed.
 
 ### Native launcher not found
 
-Run `./install.sh` again. If you installed the package somewhere else, point the
+Run the installer again. If you installed the package somewhere else, point the
 launcher to it:
 
 ```bash
@@ -216,6 +243,28 @@ pkg install -y termux-api
 ```
 
 The launcher continues normally if wake-lock access is unavailable.
+
+## Publishing to npm
+
+Before publishing a release, inspect the archive contents:
+
+```bash
+npm pack --dry-run
+```
+
+Then sign in and publish:
+
+```bash
+npm login
+npm publish
+```
+
+For later releases, increment the version first:
+
+```bash
+npm version patch
+npm publish
+```
 
 ## License
 

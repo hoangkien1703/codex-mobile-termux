@@ -1,0 +1,46 @@
+{
+  "name": "codex-mobile-termux",
+  "version": "1.0.0",
+  "description": "Install and run Codex CLI on ARM64 Android phones using Termux and tmux.",
+  "keywords": [
+    "codex",
+    "codex-cli",
+    "termux",
+    "android",
+    "arm64",
+    "tmux"
+  ],
+  "license": "MIT",
+  "author": "Hoang Trung Kien",
+  "homepage": "https://github.com/hoangkien1703/codex-mobile-termux#readme",
+  "bugs": {
+    "url": "https://github.com/hoangkien1703/codex-mobile-termux/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hoangkien1703/codex-mobile-termux.git"
+  },
+  "bin": {
+    "codex-mobile-termux": "npm-bin/install.js"
+  },
+  "files": [
+    "bin",
+    "npm-bin",
+    "install.sh",
+    "uninstall.sh",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "os": [
+    "android"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
