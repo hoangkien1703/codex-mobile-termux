@@ -19,7 +19,9 @@ jobs:
       - name: Install ShellCheck
         run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: Install npm package
-        run: npm ci
+        # The package intentionally targets Android/ARM64; CI validates it on
+        # an Ubuntu runner, so npm's platform gate must be bypassed here.
+        run: npm ci --force
       - name: Check shell and Node syntax
         run: npm run check:syntax
       - name: Run ShellCheck
