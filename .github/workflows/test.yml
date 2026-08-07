@@ -12,17 +12,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
       - name: Install ShellCheck
         run: sudo apt-get update && sudo apt-get install -y shellcheck
-      - name: Check shell syntax
-        run: bash -n install.sh uninstall.sh bin/* tests/*.sh
-      - name: Check npm entry point
-        run: node --check npm-bin/install.js
+      - name: Install npm package
+        run: npm ci
+      - name: Check shell and Node syntax
+        run: npm run check:syntax
       - name: Run ShellCheck
-        run: shellcheck install.sh uninstall.sh bin/* tests/*.sh
-      - name: Check npm package
-        run: npm pack --dry-run
-      - name: Test launchers
-        run: bash tests/test-launchers.sh
-      - name: Test installer
-        run: bash tests/test-installer.sh
+        run: npm run lint:shell
+      - name: Run behavioral tests
+        run: npm test
+      - name: Validate npm package contents
+        run: npm run check:package
+      - name: Test packaged installation
+        run: npm run test:package

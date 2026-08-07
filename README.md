@@ -28,22 +28,34 @@ Optional integrations:
 
 ## Install
 
-Install Node.js in Termux, then run the npm installer:
+Install Node.js and Git in Termux, then run the latest version directly from
+GitHub:
 
 ```bash
 pkg update
-pkg install -y nodejs-lts
-npx codex-mobile-termux@latest
+pkg install -y nodejs-lts git
+npx --yes github:hoangkien1703/codex-mobile-termux
 ```
 
 The npm command explicitly runs the installer; installing this package as a
 project dependency does not modify your Termux environment automatically.
 
-To install from GitHub instead:
+To use the stable `v1.0.0` release instead of the latest commit on `main`:
 
 ```bash
-pkg update
-pkg install -y git
+npx --yes github:hoangkien1703/codex-mobile-termux#v1.0.0
+```
+
+For a reusable global command, install the stable release and then run it:
+
+```bash
+npm install --global github:hoangkien1703/codex-mobile-termux#v1.0.0
+codex-mobile-termux
+```
+
+You can also clone the repository and run the shell installer directly:
+
+```bash
 git clone https://github.com/hoangkien1703/codex-mobile-termux.git
 cd codex-mobile-termux
 ./install.sh
@@ -165,10 +177,17 @@ sessions alive reliably.
 
 ## Update
 
-Re-run the latest npm installer:
+Re-run the latest GitHub installer:
 
 ```bash
-npx codex-mobile-termux@latest
+npx --yes github:hoangkien1703/codex-mobile-termux
+```
+
+If you installed the npm command globally, update it and run it again:
+
+```bash
+npm install --global github:hoangkien1703/codex-mobile-termux#v1.0.0
+codex-mobile-termux
 ```
 
 For a Git clone, update it with:
@@ -184,7 +203,7 @@ git pull --ff-only
 Using npm:
 
 ```bash
-npx codex-mobile-termux@latest uninstall
+npx --yes github:hoangkien1703/codex-mobile-termux#v1.0.0 uninstall
 ```
 
 Remove the commands and Widget shortcuts while retaining the downloaded runtime
@@ -197,7 +216,7 @@ from a Git clone:
 Remove the commands, shortcuts, and unofficial Termux runtime:
 
 ```bash
-npx codex-mobile-termux@latest uninstall --purge
+npx --yes github:hoangkien1703/codex-mobile-termux#v1.0.0 uninstall --purge
 ```
 
 Neither command removes `~/.codex`, so your settings, saved sessions, and
@@ -244,15 +263,22 @@ pkg install -y termux-api
 
 The launcher continues normally if wake-lock access is unavailable.
 
-## Publishing to npm
+## Future npm Registry publishing
 
-Before publishing a release, inspect the archive contents:
+This package is not currently published to the npm Registry. GitHub package
+specifications in the installation examples above are the supported
+distribution method.
+
+A future maintainer who chooses to publish it should first run the complete
+validation and inspect the archive contents:
 
 ```bash
+npm ci
+npm run validate
 npm pack --dry-run
 ```
 
-Then sign in and publish:
+Then sign in and publish to the registry:
 
 ```bash
 npm login

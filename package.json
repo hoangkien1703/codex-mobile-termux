@@ -42,5 +42,16 @@
   ],
   "publishConfig": {
     "access": "public"
+  },
+  "scripts": {
+    "check:syntax": "bash -n install.sh uninstall.sh bin/* tests/*.sh && node --check npm-bin/install.js",
+    "lint:shell": "shellcheck install.sh uninstall.sh bin/* tests/*.sh",
+    "test": "npm run test:launchers && npm run test:installer",
+    "test:launchers": "bash tests/test-launchers.sh",
+    "test:installer": "bash tests/test-installer.sh",
+    "test:package": "bash tests/test-package.sh",
+    "check:package": "npm pack --dry-run",
+    "validate": "npm run check:syntax && npm run lint:shell && npm test && npm run test:package && npm run check:package",
+    "prepublishOnly": "npm run validate"
   }
 }

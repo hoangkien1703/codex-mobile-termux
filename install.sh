@@ -36,6 +36,19 @@ if [[ ! -f "$PROJECT_DIR/bin/codex-mobile" ]] || \
   exit 1
 fi
 
+backup_codex_command=0
+if [[ -e "$CODEX_COMMAND" || -L "$CODEX_COMMAND" ]]; then
+  if [[ ! -L "$CODEX_COMMAND" ]] || \
+     [[ "$(readlink "$CODEX_COMMAND")" != "codex-mobile" ]]; then
+    if [[ -e "$CODEX_COMMAND_BACKUP" || -L "$CODEX_COMMAND_BACKUP" ]]; then
+      printf 'Cannot install %s because both it and backup %s already exist.\n' \
+        "$CODEX_COMMAND" "$CODEX_COMMAND_BACKUP" >&2
+      exit 1
+    fi
+    backup_codex_command=1
+  fi
+fi
+
 printf '%s\n' 'Installing Termux dependencies...'
 pkg install -y nodejs-lts tmux termux-api
 
@@ -52,19 +65,24 @@ fi
 install -m 755 "$PROJECT_DIR/bin/codex-mobile" "$PREFIX/bin/codex-mobile"
 install -m 755 "$PROJECT_DIR/bin/codex-mobile-resume" "$PREFIX/bin/codex-mobile-resume"
 
-if [[ -e "$CODEX_COMMAND" || -L "$CODEX_COMMAND" ]]; then
-  if [[ ! -L "$CODEX_COMMAND" ]] || \
-     [[ "$(readlink "$CODEX_COMMAND")" != "codex-mobile" ]]; then
-    if [[ -e "$CODEX_COMMAND_BACKUP" || -L "$CODEX_COMMAND_BACKUP" ]]; then
-      printf 'Cannot install %s because both it and backup %s already exist.\n' \
-        "$CODEX_COMMAND" "$CODEX_COMMAND_BACKUP" >&2
-      exit 1
-    fi
-    mv "$CODEX_COMMAND" "$CODEX_COMMAND_BACKUP"
-    printf 'Backed up the existing codex command to %s.\n' "$CODEX_COMMAND_BACKUP"
-  fi
+if ((backup_codex_command)); then
+  mv "$CODEX_COMMAND" "$CODEX_COMMAND_BACKUP"
+  printf 'Backed up the existing codex command to %s.\n' "$CODEX_COMMAND_BACKUP"
 fi
-ln -sfn codex-mobile "$CODEX_COMMAND"
+
+if ! ln -sfn codex-mobile "$CODEX_COMMAND"; then
+  printf 'Unable to install the codex command at %s.\n' "$CODEX_COMMAND" >&2
+  if ((backup_codex_command)); then
+    rm -f "$CODEX_COMMAND"
+    if mv "$CODEX_COMMAND_BACKUP" "$CODEX_COMMAND"; then
+      printf '%s\n' 'The previous codex command was restored.' >&2
+    else
+      printf 'Restore failed; the previous command remains at %s.\n' \
+        "$CODEX_COMMAND_BACKUP" >&2
+    fi
+  fi
+  exit 1
+fi
 
 mkdir -p "$HOME/.shortcuts"
 # Keep PREFIX and positional arguments literal for evaluation by the Widget.
